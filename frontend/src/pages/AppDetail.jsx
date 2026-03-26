@@ -24,18 +24,30 @@ const AppDetail = ({ user }) => {
         setIsClarityOpen(true);
     };
 
-    const confirmSecurity = () => {
-        const catMap = {
-            'Location': 'location',
-            'Heart Rate': 'health',
-            'Steps': 'health',
-            'Financial': 'financial',
-            'Social': 'social',
-            'Contacts': 'contacts'
-        };
-        const focusCategory = app.dataShared && app.dataShared.length > 0 ? app.dataShared[0] : 'Location';
-        const focus = catMap[focusCategory] || 'location';
-        navigate(`/data-value?category=${focus}&app=${app.appName}`);
+    const confirmSecurity = async () => {
+        try {
+            await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/permissions`, {
+                firebaseId: user.uid,
+                appName: app.appName,
+                riskLevel: 'Low'
+            });
+            await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/activity`, {
+                firebaseId: user.uid,
+                appName: app.appName,
+                action: 'Secured Data Connection'
+            });
+            await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/users/update-coins`, {
+                firebaseId: user.uid,
+                amount: 30
+            });
+            
+            setApp({ ...app, riskLevel: 'Low', status: 'Secured' });
+            setIsClarityOpen(false);
+            alert('Security Layer applied successfully! +30 Hushh Coins added.');
+        } catch (err) {
+            console.error('Failed to secure data:', err);
+            alert('An error occurred during the securing process.');
+        }
     };
 
     if (!app) return (

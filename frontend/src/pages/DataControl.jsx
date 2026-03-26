@@ -17,17 +17,35 @@ const DataControl = ({ user }) => {
         fetchPermissions();
     }, [user.uid]);
 
-    const handleSecureNow = (app, category) => {
-        const catMap = {
-            'Location': 'location',
-            'Heart Rate': 'health',
-            'Steps': 'health',
-            'Financial': 'financial',
-            'Social': 'social',
-            'Contacts': 'contacts'
-        };
-        const focus = catMap[category] || 'location';
-        navigate(`/data-value?category=${focus}&app=${app.appName}`);
+    const handleSecureNow = async (app, category) => {
+        try {
+            await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/permissions`, {
+                firebaseId: user.uid,
+                appName: app.appName,
+                riskLevel: 'Low'
+            });
+            await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/activity`, {
+                firebaseId: user.uid,
+                appName: app.appName,
+                action: 'Secured Data Connection'
+            });
+            await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/users/update-coins`, {
+                firebaseId: user.uid,
+                amount: 30
+            });
+            
+            // Update local state
+            const updatedPermissions = permissions.map(p => 
+                p._id === app._id ? { ...p, riskLevel: 'Low', status: 'Secured' } : p
+            );
+            setPermissions(updatedPermissions);
+            setSelectedApp({ ...app, riskLevel: 'Low', status: 'Secured' });
+            
+            alert('Security Layer applied successfully! +30 Hushh Coins added.');
+        } catch (err) {
+            console.error('Failed to secure data:', err);
+            alert('An error occurred during the securing process.');
+        }
     };
 
     return (
