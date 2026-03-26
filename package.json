@@ -1,4 +1,10 @@
 {
+  "name": "hushh-hackathon",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "npm start --prefix backend",
+    "build": "npm install --prefix backend && npm install --prefix frontend && npm run build --prefix frontend"
+  },
   "dependencies": {
     "axios": "^1.13.6",
     "firebase": "^12.11.0",

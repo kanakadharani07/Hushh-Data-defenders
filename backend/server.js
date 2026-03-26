@@ -3,6 +3,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const apiRoutes = require('./routes/api');
+const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -15,9 +16,12 @@ app.use(express.json());
 // Routes
 app.use('/api', apiRoutes);
 
-// Health check
-app.get('/', (req, res) => {
-    res.send('Hushh DataGuard Backend is running');
+// Serve static files from the frontend
+const frontendPath = path.join(__dirname, '../frontend/dist');
+app.use(express.static(frontendPath));
+
+app.get('*', (req, res) => {
+    res.sendFile(path.join(frontendPath, 'index.html'));
 });
 
 // Database Connection
